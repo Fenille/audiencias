@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Consulta de Audiências - 2ª Cia do 18º BPM/I</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root{
+      --amarelo:#FFFF00;
+      --amarelo-neon:#f9ff7a;
+      --cinza:#ccc;
+      --cinza-medio:#777;
+      --bg:#000;
+      --card-bg:rgba(10,10,15,0.96);
+      --radius:14px;
+      --shadow-soft:0 14px 40px rgba(0,0,0,0.8);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+
+    body{
+      min-height:100vh;
+      background:radial-gradient(circle at top, #202020 0, #050509 48%, #000 100%);
+      font-family:Arial, Helvetica, sans-serif;
+      color:var(--cinza);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+    }
+
+    .container{
+      width:90%;
+      background:var(--card-bg);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow-soft);
+      border:1px solid rgba(255,255,255,0.09);
+      padding:20px 18px 24px;
+    }
+
+    .header{
+      text-align:center;
+      margin-bottom:16px;
+    }
+
+    .header h1{
+      color:var(--amarelo-neon);
+      font-size:1.6rem;
+      letter-spacing:0.03em;
+      text-transform:uppercase;
+      margin-bottom:4px;
+    }
+
+    .header p{
+      font-size:0.9rem;
+      color:var(--cinza-medio);
+    }
+
+    .form-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:flex-end;
+      margin:14px 0 16px;
+    }
+
+    .field{
+      flex:1 1 140px;
+      min-width:140px;
+    }
+
+    label{
+      display:block;
+      font-size:0.78rem;
+      text-transform:uppercase;
+      letter-spacing:0.06em;
+      color:var(--cinza-medio);
+      margin-bottom:3px;
+    }
+
+    input[type="text"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid #333;
+      background:#050509;
+      color:var(--amarelo-neon);
+      font-size:1rem;
+      outline:none;
+    }
+    input[type="text"]:focus{
+      border-color:var(--amarelo-neon);
+      box-shadow:0 0 0 1px rgba(249,255,122,0.25);
+    }
+
+    .btn{
+      padding:11px 20px;
+      border-radius:999px;
+      border:1px solid var(--amarelo-neon);
+      background:radial-gradient(circle at top, #444 0, #111 48%, #000 100%);
+      color:var(--amarelo-neon);
+      font-size:0.9rem;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+      cursor:pointer;
+      white-space:nowrap;
+    }
+    .btn:disabled{
+      opacity:0.55;
+      cursor:default;
+    }
+
+    .status-msg{
+      font-size:0.85rem;
+      color:var(--cinza-medio);
+      margin-bottom:10px;
+      min-height:1.2em;
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:6px;
+      font-size:0.8rem;
+    }
+
+    thead{
+      background:rgba(255,255,255,0.03);
+    }
+
+    thead th{
+      text-align:left;
+      padding:6px;
+      color:var(--amarelo-neon);
+      border-bottom:1px solid #333;
+      text-transform:uppercase;
+      letter-spacing:0.06em;
+      font-size:0.75rem;
+      white-space:nowrap;
+    }
+
+    tbody td{
+      padding:6px 6px;
+      border-bottom:1px solid #1b1b1b;
+      vertical-align:top;
+    }
+
+    .tag-status{
+      display:inline-block;
+      padding:2px 7px;
+      border-radius:999px;
+      font-size:0.7rem;
+      text-transform:uppercase;
+      letter-spacing:0.05em;
+    }
+
+    .tag-pendente{border:1px solid #f5a623;color:#f5a623;}
+    .tag-avisado{border:1px solid #2ecc71;color:#2ecc71;}
+    .tag-realizado{border:1px solid #3498db;color:#3498db;}
+    .tag-cancelado{border:1px solid #e74c3c;color:#e74c3c;}
+
+    .no-results{
+      text-align:center;
+      font-size:0.9rem;
+      color:var(--cinza-medio);
+      padding:20px 4px 10px;
+    }
+
+    .legend{
+      margin-top:12px;
+      font-size:0.75rem;
+      color:var(--cinza-medio);
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+    }
+
+    .dot{
+      width:10px;
+      height:10px;
+      border-radius:999px;
+      border:1px solid #555;
+    }
+    .dot-pendente{border-color:#f5a623;}
+    .dot-avisado{border-color:#2ecc71;}
+    .dot-realizado{border-color:#3498db;}
+    .dot-cancelado{border-color:#e74c3c;}
+
+    @media (max-width:640px){
+      .container{
+        padding:14px 12px 18px;
+        width:95%;
+      }
+      .header h1{
+        font-size:1.2rem;
+      }
+      table{
+        font-size:0.72rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div class="header">
+      <h1>Consulta de Audiências</h1>
+      <p>Informe seu RE para visualizar suas audiências registradas.</p>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="reInput">RE do Policial</label>
+        <input type="text" id="reInput" placeholder="Digite seu RE">
+      </div>
+      <button class="btn" id="btnBuscar">Buscar</button>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Hora</th>
+          <th>Tipo</th>
+          <th>Modalidade</th>
+          <th>Local / Link</th>
+          <th>Processo</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyResultados">
+        <tr><td colspan="7" class="no-results">Informe o RE acima...</td></tr>
+      </tbody>
+    </table>
+
+    <div class="legend">
+      <span><span class="dot dot-pendente"></span>Pendente</span>
+      <span><span class="dot dot-avisado"></span>Avisado</span>
+      <span><span class="dot dot-realizado"></span>Realizado</span>
+      <span><span class="dot dot-cancelado"></span>Cancelado</span>
+    </div>
+
+  </div>
+
+  <script>
+    // 🔥 TROQUE AQUI PELA SUA URL DO WEB APP
+    const API_URL = "https://script.google.com/macros/s/AKfycbxG780tr2_1I_5kP6pRI-V2cd82QS-ptQZIRfptHvqBOJW0v4O0Ey3se1gFuFUWRkaS/exec";
+
+    const reInput = document.getElementById('reInput');
+    const btnBuscar = document.getElementById('btnBuscar');
+    const statusMsg = document.getElementById('statusMsg');
+    const tbody = document.getElementById('tbodyResultados');
+
+    function normalizarStatus(status){
+      if (!status) return '';
+      const s = status.toLowerCase();
+      if (s.includes('pend')) return 'pendente';
+      if (s.includes('avisa')) return 'avisado';
+      if (s.includes('realiz')) return 'realizado';
+      if (s.includes('cancel')) return 'cancelado';
+      return s;
+    }
+
+    function tagStatus(txt){
+      const s = normalizarStatus(txt);
+      return `<span class="tag-status tag-${s}">${txt}</span>`;
+    }
+
+    function limparTabela(msg){
+      tbody.innerHTML = `<tr><td colspan="7" class="no-results">${msg}</td></tr>`;
+    }
+
+    async function buscar(){
+      const re = reInput.value.trim();
+      if (!re){
+        statusMsg.innerHTML = 'Digite o <strong>RE</strong> para consultar.';
+        limparTabela("Digite o RE para consultar.");
+        return;
+      }
+
+      statusMsg.textContent = 'Consultando...';
+      btnBuscar.disabled = true;
+
+      try{
+        const resp = await fetch(`${API_URL}?re=${encodeURIComponent(re)}`);
+        const data = await resp.json();
+
+        if (!data.audiencias || !data.audiencias.length){
+          statusMsg.innerHTML = `Nenhuma audiência encontrada para o RE <strong>${re}</strong>.`;
+          limparTabela("Nenhum registro encontrado.");
+          return;
+        }
+
+        statusMsg.innerHTML =
+          `Encontradas <strong>${data.audiencias.length}</strong> audiência(s).`;
+
+        tbody.innerHTML = data.audiencias.map(a => `
+          <tr>
+            <td>${a.data}</td>
+            <td>${a.hora}</td>
+            <td>${a.tipo}</td>
+            <td>${a.modalidade}</td>
+            <td>${
+              a.modalidade.toLowerCase() === 'virtual'
+                ? (a.link ? `<a href="${a.link}" target="_blank">Acessar</a>` : '-')
+                : (a.local || '-')
+            }</td>
+            <td>${a.processo}</td>
+            <td>${tagStatus(a.status)}</td>
+          </tr>
+        `).join('');
+
+      }catch(e){
+        console.error(e);
+        statusMsg.innerHTML = 'Erro ao consultar. Tente novamente.';
+        limparTabela('Falha na consulta.');
+      }
+
+      btnBuscar.disabled = false;
+    }
+
+    btnBuscar.addEventListener('click', buscar);
+
+    reInput.addEventListener('keyup', (e)=>{
+      if (e.key === 'Enter') buscar();
+    });
+  </script>
+
+</body>
+</html>
